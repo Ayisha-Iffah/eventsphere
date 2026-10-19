@@ -1,0 +1,53 @@
+---
+# roles/app/tasks/main.yml
+- name: Install Docker
+  apt:
+    name: [docker.io, docker-compose-plugin, python3-pip]
+    state: present
+    update_cache: true
+
+- name: Add ubuntu user to docker group
+  user:
+    name: ubuntu
+    groups: docker
+    append: true
+
+- name: Start and enable Docker
+  service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Copy application code
+  copy:
+    src: ../../../../
+    dest: /opt/esphere/app/
+    mode: preserve
+    exclude:
+      - infrastructure
+      - frontend/node_modules
+      - "**/__pycache__"
+
+- name: Write production .env for backend
+  copy:
+    dest: /opt/esphere/app/backend/.env
+    content: |
+      DATABASE_URL=postgresql://esphere:esphere_pass@{{ db_host }}:5432/eventsphere
+      SECRET_KEY={{ lookup('password', '/tmp/esphere_secret chars=ascii_letters,digits length=64') }}
+      AI_SERVICE_URL=http://{{ ai_host }}:8001
+      OLLAMA_BASE_URL=http://{{ ai_host }}:11434
+      CORS_ORIGINS=["http://localhost:3000","http://localhost"]
+    mode: '0600'
+
+- name: Build and start backend with Docker Compose
+  community.docker.docker_compose_v2:
+    project_src: /opt/esphere/app
+    files: [docker-compose.prod.yml]
+    state: present
+    pull: always
+
+- name: Wait for backend to be ready
+  wait_for:
+    port: 8000
+    delay: 10
+    timeout: 120

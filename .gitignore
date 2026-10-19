@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Secrets
+*.key
+*.pem
+*.p12
+backend/.env
+
+# OS
+.DS_Store
+*.swp
+
+# Logs
+*.log
+/opt/stack/logs/
+
+# IDE
+.vscode/settings.json
+.idea/

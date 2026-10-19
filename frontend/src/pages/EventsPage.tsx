@@ -1,0 +1,275 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import api from '../hooks/useApi'
+import type { Event } from '../types'
+import { CalendarDays, MapPin, Users, ChevronDown } from 'lucide-react'
+
+// ── Config ───────────────────────────────────────────────────────────────────
+
+const CATEGORIES = [
+  { value: '',              label: 'All' },
+  { value: 'workshop',      label: 'Workshops' },
+  { value: 'hackathon',     label: 'Hackathons' },
+  { value: 'meetup',        label: 'Meetups' },
+  { value: 'college_event', label: 'College Events' },
+  { value: 'community',     label: 'Community' },
+  { value: 'online',        label: 'Online Events' },
+]
+
+const DATE_FILTERS = [
+  { value: '',      label: 'Any Date' },
+  { value: 'today', label: 'Today' },
+  { value: 'week',  label: 'This Week' },
+  { value: 'month', label: 'This Month' },
+]
+
+const TYPE_BADGE: Record<string, string> = {
+  workshop:      'bg-indigo-100 text-indigo-600',
+  hackathon:     'bg-purple-100 text-purple-600',
+  meetup:        'bg-emerald-100 text-emerald-600',
+  college_event: 'bg-orange-100 text-orange-600',
+  community:     'bg-pink-100 text-pink-600',
+  online:        'bg-cyan-100 text-cyan-600',
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  workshop:      'Workshop',
+  hackathon:     'Hackathon',
+  meetup:        'Meetup',
+  college_event: 'College Event',
+  community:     'Community',
+  online:        'Online Event',
+}
+
+const TYPE_IMAGE: Record<string, string> = {
+  workshop:      'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=320&h=200&fit=crop&q=75',
+  hackathon:     'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=320&h=200&fit=crop&q=75',
+  meetup:        'https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=320&h=200&fit=crop&q=75',
+  college_event: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=320&h=200&fit=crop&q=75',
+  community:     'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=320&h=200&fit=crop&q=75',
+  online:        'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=320&h=200&fit=crop&q=75',
+}
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+
+export default function EventsPage() {
+  const [searchParams]      = useSearchParams()
+  const [events, setEvents] = useState<Event[]>([])
+  const [loading, setLoading] = useState(true)
+  const [category, setCategory] = useState(searchParams.get('event_type') || '')
+  const [dateFilter, setDateFilter] = useState('')
+  const [sortBy, setSortBy] = useState('upcoming')
+
+  useEffect(() => {
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (category) params.set('event_type', category)
+    api.get(`/events/?${params}`)
+      .then(r => setEvents(r.data))
+      .catch(() => setEvents([]))
+      .finally(() => setLoading(false))
+  }, [category])
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto">
+
+      {/* Page heading */}
+      <h1 className="text-2xl font-bold text-gray-900 mb-5">Discover Events</h1>
+
+      <div className="flex gap-5">
+
+        {/* ── Sidebar ──────────────────────────────────────────── */}
+        <aside className="w-52 shrink-0">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 sticky top-6">
+
+            {/* Categories */}
+            <p className="text-sm font-bold text-gray-800 mb-3">Categories</p>
+            <div className="space-y-2.5 mb-5">
+              {CATEGORIES.map(opt => (
+                <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <div
+                    onClick={() => setCategory(opt.value)}
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                      category === opt.value
+                        ? 'bg-indigo-600 border-indigo-600'
+                        : 'bg-white border-gray-300 hover:border-indigo-400'
+                    }`}
+                  >
+                    {category === opt.value && (
+                      <svg viewBox="0 0 10 8" className="w-2.5 h-2.5" fill="none">
+                        <path d="M1 4l3 3 5-6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </div>
+                  <span
+                    onClick={() => setCategory(opt.value)}
+                    className={`text-sm cursor-pointer ${category === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
+                  >
+                    {opt.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {/* Date */}
+            <p className="text-sm font-bold text-gray-800 mb-3">Date</p>
+            <div className="space-y-2.5 mb-5">
+              {DATE_FILTERS.map(opt => (
+                <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <div
+                    onClick={() => setDateFilter(opt.value)}
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                      dateFilter === opt.value
+                        ? 'border-indigo-600'
+                        : 'border-gray-300 hover:border-indigo-400'
+                    }`}
+                  >
+                    {dateFilter === opt.value && (
+                      <div className="w-2 h-2 rounded-full bg-indigo-600"/>
+                    )}
+                  </div>
+                  <span
+                    onClick={() => setDateFilter(opt.value)}
+                    className={`text-sm cursor-pointer ${dateFilter === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
+                  >
+                    {opt.label}
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {/* Location */}
+            <p className="text-sm font-bold text-gray-800 mb-3">Location</p>
+            <div className="relative mb-5">
+              <select className="w-full text-sm text-gray-600 border border-gray-200 rounded-lg px-3 py-2 bg-white appearance-none focus:outline-none focus:border-indigo-400 cursor-pointer">
+                <option>All Locations</option>
+                <option>Bangalore</option>
+                <option>Mumbai</option>
+                <option>Hyderabad</option>
+                <option>Chennai</option>
+                <option>Delhi</option>
+                <option>Online</option>
+              </select>
+              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"/>
+            </div>
+
+            <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors">
+              Apply Filters
+            </button>
+          </div>
+        </aside>
+
+        {/* ── Main content ─────────────────────────────────────── */}
+        <div className="flex-1 min-w-0">
+
+          {/* Count + sort row */}
+          <div className="flex items-center justify-between mb-4">
+            <p className="text-sm text-gray-500">
+              {loading ? 'Loading...' : `${events.length} events found`}
+            </p>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              Sort by:
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={e => setSortBy(e.target.value)}
+                  className="text-sm text-gray-700 font-medium border border-gray-200 rounded-lg pl-3 pr-7 py-1.5 bg-white appearance-none focus:outline-none focus:border-indigo-400 cursor-pointer"
+                >
+                  <option value="upcoming">Upcoming</option>
+                  <option value="popular">Popular</option>
+                  <option value="newest">Newest</option>
+                </select>
+                <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"/>
+              </div>
+            </div>
+          </div>
+
+          {/* Event list */}
+          {loading ? (
+            <div className="text-center py-20 text-gray-400 text-sm">Loading events...</div>
+          ) : events.length === 0 ? (
+            <div className="text-center py-20 text-gray-400 text-sm">No events found.</div>
+          ) : (
+            <div className="space-y-3">
+              {events.map(event => {
+                const badge  = TYPE_BADGE[event.event_type] ?? 'bg-gray-100 text-gray-500'
+                const label  = TYPE_LABEL[event.event_type] ?? event.event_type
+                const imgSrc = TYPE_IMAGE[event.event_type] ?? ''
+                const start  = new Date(event.date_start)
+                const end    = new Date(event.date_end)
+
+                const dateStr = start.toLocaleDateString('en-IN', {
+                  day: 'numeric', month: 'short', year: 'numeric'
+                })
+                const startTime = start.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+                const endTime   = end.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+
+                return (
+                  <div
+                    key={event.id}
+                    className="bg-white border border-gray-200 rounded-xl flex overflow-hidden hover:shadow-md transition-shadow"
+                  >
+                    {/* Thumbnail */}
+                    <div className="w-44 shrink-0 overflow-hidden">
+                      <img
+                        src={imgSrc}
+                        alt={label}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1 px-5 py-4 min-w-0 flex flex-col justify-between">
+                      <div>
+                        {/* Badge + View Details */}
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge}`}>
+                            {label}
+                          </span>
+                          <Link
+                            to={`/events/${event.id}`}
+                            className="shrink-0 text-sm font-medium text-indigo-600 border border-indigo-300 hover:bg-indigo-50 px-4 py-1.5 rounded-lg transition-colors"
+                          >
+                            View Details
+                          </Link>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="font-bold text-gray-900 text-base leading-snug mb-2">
+                          {event.title}
+                        </h3>
+
+                        {/* Date + location */}
+                        <div className="space-y-1">
+                          <p className="flex items-center gap-1.5 text-xs text-gray-500">
+                            <CalendarDays size={12} className="text-gray-400 shrink-0"/>
+                            {dateStr} • {startTime} – {endTime}
+                          </p>
+                          {event.location && (
+                            <p className="flex items-center gap-1.5 text-xs text-gray-500">
+                              <MapPin size={12} className="text-gray-400 shrink-0"/>
+                              {event.location}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Interested — bottom right */}
+                      <div className="flex justify-end mt-2">
+                        <p className="flex items-center gap-1.5 text-xs text-gray-400">
+                          <Users size={13}/>
+                          {event.current_registrations}+ interested
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  )
+}

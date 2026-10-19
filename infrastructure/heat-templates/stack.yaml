@@ -1,0 +1,219 @@
+heat_template_version: 2021-04-16
+description: >
+  EventSphere — Full Application Stack on OpenStack
+  Deploys: network, security groups, app VM, database VM, AI VM
+
+parameters:
+  key_name:
+    type: string
+    description: SSH key pair name (create in Horizon or with openstack keypair create)
+    default: esphere-key
+
+  app_flavor:
+    type: string
+    default: m1.medium
+    description: Nova flavor for the application server (2 vCPU, 4 GB RAM)
+
+  db_flavor:
+    type: string
+    default: m1.small
+    description: Nova flavor for the database server (1 vCPU, 2 GB RAM)
+
+  ai_flavor:
+    type: string
+    default: m1.xlarge
+    description: Nova flavor for the AI server (4 vCPU, 8 GB RAM)
+
+  image_name:
+    type: string
+    default: ubuntu-22.04-arm64
+    description: Glance image name (upload Ubuntu 22.04 minimal ARM64 first)
+
+  public_network:
+    type: string
+    default: public
+    description: Name of the external/floating-IP network
+
+resources:
+
+  # ── Network ─────────────────────────────────────────────────────────────────
+  esphere_network:
+    type: OS::Neutron::Net
+    properties:
+      name: esphere-net
+
+  esphere_subnet:
+    type: OS::Neutron::Subnet
+    properties:
+      name: esphere-subnet
+      network_id: { get_resource: esphere_network }
+      cidr: 10.10.0.0/24
+      gateway_ip: 10.10.0.1
+      dns_nameservers: [8.8.8.8, 8.8.4.4]
+
+  esphere_router:
+    type: OS::Neutron::Router
+    properties:
+      name: esphere-router
+      external_gateway_info:
+        network: { get_param: public_network }
+
+  router_interface:
+    type: OS::Neutron::RouterInterface
+    properties:
+      router_id: { get_resource: esphere_router }
+      subnet_id: { get_resource: esphere_subnet }
+
+  # ── Security Groups ──────────────────────────────────────────────────────────
+  web_sg:
+    type: OS::Neutron::SecurityGroup
+    properties:
+      name: esphere-web-sg
+      rules:
+        - protocol: tcp
+          port_range_min: 22
+          port_range_max: 22
+        - protocol: tcp
+          port_range_min: 80
+          port_range_max: 80
+        - protocol: tcp
+          port_range_min: 443
+          port_range_max: 443
+        - protocol: tcp
+          port_range_min: 3000
+          port_range_max: 3000
+        - protocol: tcp
+          port_range_min: 8000
+          port_range_max: 8001
+
+  db_sg:
+    type: OS::Neutron::SecurityGroup
+    properties:
+      name: esphere-db-sg
+      rules:
+        - protocol: tcp
+          port_range_min: 22
+          port_range_max: 22
+        - protocol: tcp
+          port_range_min: 5432
+          port_range_max: 5432
+          remote_ip_prefix: 10.10.0.0/24
+
+  # ── Ports ────────────────────────────────────────────────────────────────────
+  app_port:
+    type: OS::Neutron::Port
+    properties:
+      network_id: { get_resource: esphere_network }
+      fixed_ips: [{ subnet_id: { get_resource: esphere_subnet }, ip_address: 10.10.0.10 }]
+      security_groups: [{ get_resource: web_sg }]
+
+  db_port:
+    type: OS::Neutron::Port
+    properties:
+      network_id: { get_resource: esphere_network }
+      fixed_ips: [{ subnet_id: { get_resource: esphere_subnet }, ip_address: 10.10.0.20 }]
+      security_groups: [{ get_resource: db_sg }]
+
+  ai_port:
+    type: OS::Neutron::Port
+    properties:
+      network_id: { get_resource: esphere_network }
+      fixed_ips: [{ subnet_id: { get_resource: esphere_subnet }, ip_address: 10.10.0.30 }]
+      security_groups: [{ get_resource: web_sg }]
+
+  # ── Volumes ──────────────────────────────────────────────────────────────────
+  db_volume:
+    type: OS::Cinder::Volume
+    properties:
+      name: esphere-db-data
+      size: 20
+
+  ai_volume:
+    type: OS::Cinder::Volume
+    properties:
+      name: esphere-ai-models
+      size: 30
+
+  # ── VMs ──────────────────────────────────────────────────────────────────────
+  app_server:
+    type: OS::Nova::Server
+    properties:
+      name: esphere-app
+      flavor: { get_param: app_flavor }
+      image: { get_param: image_name }
+      key_name: { get_param: key_name }
+      networks: [{ port: { get_resource: app_port } }]
+      user_data_format: RAW
+      user_data: |
+        #!/bin/bash
+        apt-get update -q
+        apt-get install -y -q docker.io docker-compose-plugin curl
+        systemctl enable --now docker
+        # App deployment handled by Ansible
+
+  db_server:
+    type: OS::Nova::Server
+    properties:
+      name: esphere-db
+      flavor: { get_param: db_flavor }
+      image: { get_param: image_name }
+      key_name: { get_param: key_name }
+      networks: [{ port: { get_resource: db_port } }]
+      user_data_format: RAW
+      user_data: |
+        #!/bin/bash
+        apt-get update -q
+        apt-get install -y -q postgresql-14
+        systemctl enable --now postgresql
+
+  db_volume_attach:
+    type: OS::Cinder::VolumeAttachment
+    properties:
+      volume_id: { get_resource: db_volume }
+      instance_uuid: { get_resource: db_server }
+
+  ai_server:
+    type: OS::Nova::Server
+    properties:
+      name: esphere-ai
+      flavor: { get_param: ai_flavor }
+      image: { get_param: image_name }
+      key_name: { get_param: key_name }
+      networks: [{ port: { get_resource: ai_port } }]
+      user_data_format: RAW
+      user_data: |
+        #!/bin/bash
+        apt-get update -q
+        apt-get install -y -q curl
+        curl -fsSL https://ollama.com/install.sh | sh
+        systemctl enable --now ollama
+
+  ai_volume_attach:
+    type: OS::Cinder::VolumeAttachment
+    properties:
+      volume_id: { get_resource: ai_volume }
+      instance_uuid: { get_resource: ai_server }
+
+  # ── Floating IPs ─────────────────────────────────────────────────────────────
+  app_float_ip:
+    type: OS::Neutron::FloatingIP
+    properties:
+      floating_network: { get_param: public_network }
+      port_id: { get_resource: app_port }
+
+outputs:
+  app_server_ip:
+    description: Floating IP for the app server
+    value: { get_attr: [app_float_ip, floating_ip_address] }
+
+  db_server_ip:
+    description: Internal IP for the database server
+    value: 10.10.0.20
+
+  ai_server_ip:
+    description: Internal IP for the AI server
+    value: 10.10.0.30
+
+  network_id:
+    description: EventSphere network ID
+    value: { get_resource: esphere_network }

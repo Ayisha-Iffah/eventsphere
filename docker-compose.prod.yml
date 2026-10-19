@@ -1,0 +1,50 @@
+
+# ── Production compose (runs on the OpenStack app VM) ─────────────────────────
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: eventsphere
+      POSTGRES_USER: esphere
+      POSTGRES_PASSWORD: esphere_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U esphere -d eventsphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file: ./backend/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    volumes:
+      - ai_embeddings:/tmp
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: sh -c "npm ci && npm run build && npx serve dist -p 3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  ai_embeddings:

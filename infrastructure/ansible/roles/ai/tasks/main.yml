@@ -1,0 +1,76 @@
+---
+# roles/ai/tasks/main.yml
+- name: Install curl and dependencies
+  apt:
+    name: [curl, ca-certificates]
+    state: present
+    update_cache: true
+
+- name: Install Ollama
+  shell: curl -fsSL https://ollama.com/install.sh | sh
+  args:
+    creates: /usr/local/bin/ollama
+
+- name: Enable and start Ollama service
+  service:
+    name: ollama
+    state: started
+    enabled: true
+
+- name: Wait for Ollama to be ready
+  wait_for:
+    port: 11434
+    delay: 5
+    timeout: 60
+
+- name: Pull LLM model
+  command: ollama pull "{{ ollama_model }}"
+  changed_when: true
+  async: 600
+  poll: 30
+
+- name: Pull embedding model
+  command: ollama pull "{{ embed_model }}"
+  changed_when: true
+  async: 300
+  poll: 15
+
+- name: Install Python runtime for AI service
+  apt:
+    name: [python3-pip, python3-venv]
+    state: present
+
+- name: Copy AI service code
+  copy:
+    src: ../../../../ai-service/
+    dest: /opt/esphere/ai-service/
+    mode: preserve
+
+- name: Install AI service dependencies
+  pip:
+    requirements: /opt/esphere/ai-service/requirements.txt
+    virtualenv: /opt/esphere/ai-service/venv
+
+- name: Create AI service systemd unit
+  copy:
+    dest: /etc/systemd/system/esphere-ai.service
+    content: |
+      [Unit]
+      Description=EventSphere AI Service
+      After=network.target ollama.service
+
+      [Service]
+      User=ubuntu
+      WorkingDirectory=/opt/esphere/ai-service
+      ExecStart=/opt/esphere/ai-service/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable and start AI service
+  systemd:
+    name: esphere-ai
+    state: started
+    enabled: true
+    daemon_reload: true

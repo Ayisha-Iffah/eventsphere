@@ -1,0 +1,29 @@
+---
+# site.yml — deploy the full EventSphere stack
+- name: Configure database server
+  hosts: database
+  become: true
+  vars:
+    db_name: eventsphere
+    db_user: esphere
+    db_password: esphere_pass
+  roles:
+    - db
+
+- name: Configure AI server
+  hosts: ai
+  become: true
+  vars:
+    ollama_model: llama3.2
+    embed_model: nomic-embed-text
+  roles:
+    - ai
+
+- name: Deploy application server
+  hosts: app
+  become: true
+  vars:
+    db_host: 10.10.0.20
+    ai_host: 10.10.0.30
+  roles:
+    - app
