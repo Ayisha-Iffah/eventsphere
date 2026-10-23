@@ -117,6 +117,7 @@ class RegistrationResponse(BaseModel):
     check_in_time: Optional[datetime] = None
     qr_code: Optional[str] = None
     user: Optional[UserResponse] = None
+    event: Optional['EventResponse'] = None
 
     class Config:
         from_attributes = True

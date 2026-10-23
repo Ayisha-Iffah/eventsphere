@@ -12,6 +12,19 @@ from app.models.schemas import RegistrationResponse
 router = APIRouter(prefix="/api/events", tags=["registrations"])
 
 
+@router.get("/registrations/my", response_model=List[RegistrationResponse])
+def my_registrations(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return (
+        db.query(Registration)
+        .filter(Registration.user_id == current_user.id)
+        .order_by(Registration.registered_at.desc())
+        .all()
+    )
+
+
 @router.post("/{event_id}/register", response_model=RegistrationResponse)
 def register_for_event(
     event_id: int,
