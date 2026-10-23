@@ -13,6 +13,15 @@ import ProfilePage from './pages/ProfilePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 
+function ComingSoon({ title }: { title: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center h-full text-gray-400">
+      <p className="text-2xl font-semibold mb-2">{title}</p>
+      <p className="text-sm">Coming soon</p>
+    </div>
+  )
+}
+
 function AppLayout() {
   const location = useLocation()
   const isAuthPage = ['/login', '/register'].includes(location.pathname)
@@ -37,6 +46,9 @@ function AppLayout() {
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/create" element={<CreateEventPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/my-events" element={<ComingSoon title="My Events" />} />
+            <Route path="/messages"  element={<ComingSoon title="Messages" />} />
+            <Route path="/calendar"  element={<ComingSoon title="Calendar" />} />
             <Route path="/dashboard" element={<OrganizerDashboard />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/ai-search" element={<AISearchPage />} />

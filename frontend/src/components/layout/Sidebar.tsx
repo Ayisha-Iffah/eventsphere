@@ -2,14 +2,14 @@ import { NavLink } from 'react-router-dom'
 import { CalendarDays, Home, Compass, BookMarked, Users, Cpu, MessageSquare, Calendar, User, Plus } from 'lucide-react'
 
 const navItems = [
-  { to: '/',          icon: Home,        label: 'Home',       end: true },
-  { to: '/events',    icon: Compass,     label: 'Discover',   end: false },
-  { to: '/profile',   icon: BookMarked,  label: 'My Events',  end: false },
-  { to: '/community', icon: Users,       label: 'Community',  end: false },
-  { to: '/ai-search', icon: Cpu,         label: 'AI Search',  end: false },
-  { to: '/community', icon: MessageSquare, label: 'Messages', end: false },
-  { to: '/events',    icon: Calendar,    label: 'Calendar',   end: false },
-  { to: '/profile',   icon: User,        label: 'My Profile', end: false },
+  { to: '/',          icon: Home,          label: 'Home',       end: true },
+  { to: '/events',    icon: Compass,       label: 'Discover',   end: false },
+  { to: '/my-events', icon: BookMarked,    label: 'My Events',  end: false },
+  { to: '/community', icon: Users,         label: 'Community',  end: false },
+  { to: '/ai-search', icon: Cpu,           label: 'AI Search',  end: false },
+  { to: '/messages',  icon: MessageSquare, label: 'Messages',   end: false },
+  { to: '/calendar',  icon: Calendar,      label: 'Calendar',   end: false },
+  { to: '/profile',   icon: User,          label: 'My Profile', end: false },
 ]
 
 export default function Sidebar() {
