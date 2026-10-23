@@ -86,9 +86,8 @@ export default function EventsPage() {
             <p className="text-sm font-bold text-gray-800 mb-3">Categories</p>
             <div className="space-y-2.5 mb-5">
               {CATEGORIES.map(opt => (
-                <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer select-none">
+                <label key={opt.value} onClick={() => setCategory(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
                   <div
-                    onClick={() => setCategory(opt.value)}
                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                       category === opt.value
                         ? 'bg-indigo-600 border-indigo-600'
@@ -101,10 +100,7 @@ export default function EventsPage() {
                       </svg>
                     )}
                   </div>
-                  <span
-                    onClick={() => setCategory(opt.value)}
-                    className={`text-sm cursor-pointer ${category === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
-                  >
+                  <span className={`text-sm cursor-pointer ${category === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
                     {opt.label}
                   </span>
                 </label>
@@ -115,9 +111,8 @@ export default function EventsPage() {
             <p className="text-sm font-bold text-gray-800 mb-3">Date</p>
             <div className="space-y-2.5 mb-5">
               {DATE_FILTERS.map(opt => (
-                <label key={opt.value} className="flex items-center gap-2.5 cursor-pointer select-none">
+                <label key={opt.value} onClick={() => setDateFilter(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
                   <div
-                    onClick={() => setDateFilter(opt.value)}
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                       dateFilter === opt.value
                         ? 'border-indigo-600'
@@ -128,10 +123,7 @@ export default function EventsPage() {
                       <div className="w-2 h-2 rounded-full bg-indigo-600"/>
                     )}
                   </div>
-                  <span
-                    onClick={() => setDateFilter(opt.value)}
-                    className={`text-sm cursor-pointer ${dateFilter === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}
-                  >
+                  <span className={`text-sm cursor-pointer ${dateFilter === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
                     {opt.label}
                   </span>
                 </label>
