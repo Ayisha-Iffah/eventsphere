@@ -43,6 +43,7 @@ export default function OrganizerDashboard() {
   const [myEvents, setMyEvents]     = useState<Event[]>([])
   const [loading, setLoading]       = useState(true)
   const [attendees, setAttendees]   = useState<Registration[]>([])
+  const [allRegistrations, setAllRegistrations] = useState<Registration[]>([])
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
 
   const loadAttendees = async (eventId: number) => {
@@ -55,19 +56,26 @@ export default function OrganizerDashboard() {
   useEffect(() => {
     if (!token) return
     api.get('/events/')
-      .then((r: { data: Event[] }) => {
+      .then(async (r: { data: Event[] }) => {
         const mine = (r.data as Event[]).filter(e => e.organizer.id === user?.id)
         setMyEvents(mine)
-        if (mine.length > 0) { setSelectedEvent(mine[0]); loadAttendees(mine[0].id) }
+        if (mine.length > 0) {
+          setSelectedEvent(mine[0])
+          loadAttendees(mine[0].id)
+          // Load registrations across ALL organizer events for accurate overview stats
+          const arrays = await Promise.all(
+            mine.map(e => api.get(`/events/${e.id}/attendees`).then((res: { data: Registration[] }) => res.data).catch(() => [] as Registration[]))
+          )
+          setAllRegistrations(arrays.flat())
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, user?.id])
 
-  const totalRegs  = myEvents.reduce((s, e) => s + e.current_registrations, 0)
-  const attended   = attendees.filter(r => r.status === 'attended').length
-  const waitlisted = attendees.filter(r => r.status === 'waitlisted').length
+  const confirmed  = allRegistrations.filter(r => r.status === 'registered' || r.status === 'attended').length
+  const waitlisted = allRegistrations.filter(r => r.status === 'waitlisted').length
 
   if (!user) return (
     <div className="flex items-center justify-center h-64 text-gray-400 text-sm">
@@ -119,7 +127,7 @@ export default function OrganizerDashboard() {
                     <Users size={18} className="text-blue-500"/>
                   </div>
                   <p className="text-xs text-gray-500 mb-1">Total Registrations</p>
-                  <p className="text-3xl font-bold text-gray-900">{totalRegs || 248}</p>
+                  <p className="text-3xl font-bold text-gray-900">{allRegistrations.length}</p>
                   <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
                     <TrendingUp size={11}/> ↑ 12%
                   </p>
@@ -130,8 +138,8 @@ export default function OrganizerDashboard() {
                   <div className="w-9 h-9 bg-purple-50 rounded-lg flex items-center justify-center mb-3">
                     <UserCheck size={18} className="text-purple-500"/>
                   </div>
-                  <p className="text-xs text-gray-500 mb-1">Attendees</p>
-                  <p className="text-3xl font-bold text-gray-900">{attended || 182}</p>
+                  <p className="text-xs text-gray-500 mb-1">Confirmed</p>
+                  <p className="text-3xl font-bold text-gray-900">{confirmed}</p>
                   <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
                     <TrendingUp size={11}/> ↑ 10%
                   </p>
@@ -143,7 +151,7 @@ export default function OrganizerDashboard() {
                     <Clock size={18} className="text-orange-500"/>
                   </div>
                   <p className="text-xs text-gray-500 mb-1">Waitlist</p>
-                  <p className="text-3xl font-bold text-gray-900">{waitlisted || 32}</p>
+                  <p className="text-3xl font-bold text-gray-900">{waitlisted}</p>
                   <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
                     <TrendingUp size={11}/> ↑ 18%
                   </p>
@@ -305,7 +313,9 @@ export default function OrganizerDashboard() {
                 <p className="text-center py-10 text-gray-400 text-sm">No events found.</p>
               ) : (
                 <div className="space-y-3">
-                  {myEvents.map(event => (
+                  {myEvents.map(event => {
+                    const actualCount = allRegistrations.filter(r => r.event_id === event.id).length
+                    return (
                     <div
                       key={event.id}
                       onClick={() => { setSelectedEvent(event); loadAttendees(event.id) }}
@@ -320,16 +330,17 @@ export default function OrganizerDashboard() {
                         }`}>{event.status}</span>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                        <Users size={11}/> {event.current_registrations}/{event.max_capacity}
+                        <Users size={11}/> {actualCount}/{event.max_capacity}
                       </div>
                       <div className="w-full bg-gray-100 rounded-full h-1.5">
                         <div
                           className="bg-indigo-500 h-1.5 rounded-full"
-                          style={{ width: `${Math.min(Math.round((event.current_registrations / event.max_capacity) * 100), 100)}%` }}
+                          style={{ width: `${Math.min(Math.round((actualCount / event.max_capacity) * 100), 100)}%` }}
                         />
                       </div>
                     </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>

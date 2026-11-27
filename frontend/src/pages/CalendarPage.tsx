@@ -148,6 +148,8 @@ export default function CalendarPage() {
               const isSelected = dateKey === selectedDay
               const dayEvents  = eventsByDate[dateKey] ?? []
 
+              const hasEvents = dayEvents.length > 0
+
               return (
                 <button
                   key={dateKey}
@@ -157,27 +159,26 @@ export default function CalendarPage() {
                       ? 'bg-indigo-600'
                       : isToday
                       ? 'bg-indigo-50 border border-indigo-200'
+                      : hasEvents
+                      ? 'bg-red-50 hover:bg-red-100'
                       : 'hover:bg-gray-50'
                   }`}
                 >
                   <span className={`text-sm font-medium mb-1 ${
-                    isSelected ? 'text-white' : isToday ? 'text-indigo-600 font-bold' : 'text-gray-700'
+                    isSelected ? 'text-white' : isToday ? 'text-indigo-600 font-bold' : hasEvents ? 'text-red-700 font-semibold' : 'text-gray-700'
                   }`}>
                     {day}
                   </span>
-                  <div className="flex gap-0.5 flex-wrap justify-center">
-                    {dayEvents.slice(0, 3).map(e => (
-                      <div
-                        key={e.id}
-                        className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white opacity-80' : (TYPE_DOT[e.event_type] ?? 'bg-gray-400')}`}
-                      />
-                    ))}
-                    {dayEvents.length > 3 && (
-                      <span className={`text-[9px] leading-none ${isSelected ? 'text-white opacity-80' : 'text-gray-400'}`}>
-                        +{dayEvents.length - 3}
-                      </span>
-                    )}
-                  </div>
+                  {hasEvents && (
+                    <div className="flex flex-col items-center gap-0.5">
+                      <div className={`w-2 h-2 rounded-full ${isSelected ? 'bg-white' : 'bg-red-500'}`} />
+                      {dayEvents.length > 1 && (
+                        <span className={`text-[9px] font-semibold leading-none ${isSelected ? 'text-white opacity-80' : 'text-red-400'}`}>
+                          {dayEvents.length}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </button>
               )
             })}
