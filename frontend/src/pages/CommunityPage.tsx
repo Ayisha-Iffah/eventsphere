@@ -25,10 +25,15 @@ export default function CommunityPage() {
 
   const fetchPosts = async () => {
     setLoading(true)
-    const params = filter ? { post_type: filter } : {}
-    const { data } = await api.get('/posts/', { params })
-    setPosts(data)
-    setLoading(false)
+    try {
+      const params = filter ? { post_type: filter } : {}
+      const { data } = await api.get('/posts/', { params })
+      setPosts(data)
+    } catch {
+      setPosts([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => { fetchPosts() }, [filter])
