@@ -87,6 +87,12 @@ export default function EventsPage() {
     setAppliedLocation(pendingLocation)
   }
 
+  const sortedEvents = [...events].sort((a, b) => {
+    if (sortBy === 'popular') return b.current_registrations - a.current_registrations
+    if (sortBy === 'newest')  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    return new Date(a.date_start).getTime() - new Date(b.date_start).getTime()
+  })
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
 
@@ -181,7 +187,7 @@ export default function EventsPage() {
           {/* Count + sort row */}
           <div className="flex items-center justify-between mb-4">
             <p className="text-sm text-gray-500">
-              {loading ? 'Loading...' : `${events.length} events found`}
+              {loading ? 'Loading...' : `${sortedEvents.length} events found`}
             </p>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               Sort by:
@@ -207,7 +213,7 @@ export default function EventsPage() {
             <div className="text-center py-20 text-gray-400 text-sm">No events found.</div>
           ) : (
             <div className="space-y-3">
-              {events.map(event => {
+              {sortedEvents.map(event => {
                 const badge  = TYPE_BADGE[event.event_type] ?? 'bg-gray-100 text-gray-500'
                 const label  = TYPE_LABEL[event.event_type] ?? event.event_type
                 const imgSrc = TYPE_IMAGE[event.event_type] ?? ''
