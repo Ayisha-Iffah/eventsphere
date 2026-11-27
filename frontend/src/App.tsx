@@ -11,6 +11,7 @@ import CommunityPage from './pages/CommunityPage'
 import AISearchPage from './pages/AISearchPage'
 import ProfilePage from './pages/ProfilePage'
 import MyEventsPage from './pages/MyEventsPage'
+import CalendarPage from './pages/CalendarPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 
@@ -49,7 +50,7 @@ function AppLayout() {
             <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/my-events" element={<MyEventsPage />} />
             <Route path="/messages"  element={<ComingSoon title="Messages" />} />
-            <Route path="/calendar"  element={<ComingSoon title="Calendar" />} />
+            <Route path="/calendar"  element={<CalendarPage />} />
             <Route path="/dashboard" element={<OrganizerDashboard />} />
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/ai-search" element={<AISearchPage />} />
