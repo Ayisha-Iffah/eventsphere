@@ -12,17 +12,9 @@ import AISearchPage from './pages/AISearchPage'
 import ProfilePage from './pages/ProfilePage'
 import MyEventsPage from './pages/MyEventsPage'
 import CalendarPage from './pages/CalendarPage'
+import MessagesPage from './pages/MessagesPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-
-function ComingSoon({ title }: { title: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center h-full text-gray-400">
-      <p className="text-2xl font-semibold mb-2">{title}</p>
-      <p className="text-sm">Coming soon</p>
-    </div>
-  )
-}
 
 function AppLayout() {
   const location = useLocation()
@@ -49,7 +41,7 @@ function AppLayout() {
             <Route path="/events/create" element={<CreateEventPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/my-events" element={<MyEventsPage />} />
-            <Route path="/messages"  element={<ComingSoon title="Messages" />} />
+            <Route path="/messages"  element={<MessagesPage />} />
             <Route path="/calendar"  element={<CalendarPage />} />
             <Route path="/dashboard" element={<OrganizerDashboard />} />
             <Route path="/community" element={<CommunityPage />} />
