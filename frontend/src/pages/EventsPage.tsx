@@ -56,19 +56,36 @@ export default function EventsPage() {
   const [searchParams]      = useSearchParams()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
-  const [category, setCategory] = useState(searchParams.get('event_type') || '')
-  const [dateFilter, setDateFilter] = useState('')
+
+  // Pending: what the user has selected but not yet applied
+  const [pendingCategory, setPendingCategory] = useState(searchParams.get('event_type') || '')
+  const [pendingDate, setPendingDate]         = useState('')
+  const [pendingLocation, setPendingLocation] = useState('')
+
+  // Applied: what's actually sent to the API
+  const [appliedCategory, setAppliedCategory] = useState(searchParams.get('event_type') || '')
+  const [appliedDate, setAppliedDate]         = useState('')
+  const [appliedLocation, setAppliedLocation] = useState('')
+
   const [sortBy, setSortBy] = useState('upcoming')
 
   useEffect(() => {
     setLoading(true)
     const params = new URLSearchParams()
-    if (category) params.set('event_type', category)
+    if (appliedCategory) params.set('event_type', appliedCategory)
+    if (appliedDate)     params.set('date_filter', appliedDate)
+    if (appliedLocation) params.set('location', appliedLocation)
     api.get(`/events/?${params}`)
       .then(r => setEvents(r.data))
       .catch(() => setEvents([]))
       .finally(() => setLoading(false))
-  }, [category])
+  }, [appliedCategory, appliedDate, appliedLocation])
+
+  function applyFilters() {
+    setAppliedCategory(pendingCategory)
+    setAppliedDate(pendingDate)
+    setAppliedLocation(pendingLocation)
+  }
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -86,21 +103,21 @@ export default function EventsPage() {
             <p className="text-sm font-bold text-gray-800 mb-3">Categories</p>
             <div className="space-y-2.5 mb-5">
               {CATEGORIES.map(opt => (
-                <label key={opt.value} onClick={() => setCategory(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
+                <label key={opt.value} onClick={() => setPendingCategory(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                      category === opt.value
+                      pendingCategory === opt.value
                         ? 'bg-indigo-600 border-indigo-600'
                         : 'bg-white border-gray-300 hover:border-indigo-400'
                     }`}
                   >
-                    {category === opt.value && (
+                    {pendingCategory === opt.value && (
                       <svg viewBox="0 0 10 8" className="w-2.5 h-2.5" fill="none">
                         <path d="M1 4l3 3 5-6" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
                     )}
                   </div>
-                  <span className={`text-sm cursor-pointer ${category === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
+                  <span className={`text-sm cursor-pointer ${pendingCategory === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
                     {opt.label}
                   </span>
                 </label>
@@ -111,19 +128,19 @@ export default function EventsPage() {
             <p className="text-sm font-bold text-gray-800 mb-3">Date</p>
             <div className="space-y-2.5 mb-5">
               {DATE_FILTERS.map(opt => (
-                <label key={opt.value} onClick={() => setDateFilter(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
+                <label key={opt.value} onClick={() => setPendingDate(opt.value)} className="flex items-center gap-2.5 cursor-pointer select-none">
                   <div
                     className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                      dateFilter === opt.value
+                      pendingDate === opt.value
                         ? 'border-indigo-600'
                         : 'border-gray-300 hover:border-indigo-400'
                     }`}
                   >
-                    {dateFilter === opt.value && (
+                    {pendingDate === opt.value && (
                       <div className="w-2 h-2 rounded-full bg-indigo-600"/>
                     )}
                   </div>
-                  <span className={`text-sm cursor-pointer ${dateFilter === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
+                  <span className={`text-sm cursor-pointer ${pendingDate === opt.value ? 'text-gray-900 font-medium' : 'text-gray-600'}`}>
                     {opt.label}
                   </span>
                 </label>
@@ -133,19 +150,26 @@ export default function EventsPage() {
             {/* Location */}
             <p className="text-sm font-bold text-gray-800 mb-3">Location</p>
             <div className="relative mb-5">
-              <select className="w-full text-sm text-gray-600 border border-gray-200 rounded-lg px-3 py-2 bg-white appearance-none focus:outline-none focus:border-indigo-400 cursor-pointer">
-                <option>All Locations</option>
-                <option>Bangalore</option>
-                <option>Mumbai</option>
-                <option>Hyderabad</option>
-                <option>Chennai</option>
-                <option>Delhi</option>
-                <option>Online</option>
+              <select
+                value={pendingLocation}
+                onChange={e => setPendingLocation(e.target.value)}
+                className="w-full text-sm text-gray-600 border border-gray-200 rounded-lg px-3 py-2 bg-white appearance-none focus:outline-none focus:border-indigo-400 cursor-pointer"
+              >
+                <option value="">All Locations</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Online">Online</option>
               </select>
               <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"/>
             </div>
 
-            <button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors">
+            <button
+              onClick={applyFilters}
+              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2.5 rounded-lg transition-colors"
+            >
               Apply Filters
             </button>
           </div>

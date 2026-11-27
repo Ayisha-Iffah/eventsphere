@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from datetime import datetime
+from datetime import datetime, date, timedelta
 from typing import Optional, List
 import httpx
 
@@ -91,6 +91,7 @@ def get_featured(db: Session = Depends(get_db)):
 def list_events(
     event_type: Optional[str] = Query(None),
     location: Optional[str] = Query(None),
+    date_filter: Optional[str] = Query(None),
     search: Optional[str] = Query(None),
     featured: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
@@ -100,6 +101,24 @@ def list_events(
         q = q.filter(Event.event_type == event_type)
     if location:
         q = q.filter(Event.location.ilike(f"%{location}%"))
+    if date_filter:
+        today = date.today()
+        if date_filter == "today":
+            start = datetime.combine(today, datetime.min.time())
+            end   = datetime.combine(today + timedelta(days=1), datetime.min.time())
+            q = q.filter(Event.date_start >= start, Event.date_start < end)
+        elif date_filter == "week":
+            week_start = today - timedelta(days=today.weekday())
+            week_end   = week_start + timedelta(days=7)
+            q = q.filter(Event.date_start >= datetime.combine(week_start, datetime.min.time()),
+                         Event.date_start <  datetime.combine(week_end,   datetime.min.time()))
+        elif date_filter == "month":
+            month_start = today.replace(day=1)
+            month_end   = (month_start.replace(month=month_start.month % 12 + 1, day=1)
+                           if month_start.month < 12
+                           else month_start.replace(year=month_start.year + 1, month=1, day=1))
+            q = q.filter(Event.date_start >= datetime.combine(month_start, datetime.min.time()),
+                         Event.date_start <  datetime.combine(month_end,   datetime.min.time()))
     if search:
         q = q.filter(
             Event.title.ilike(f"%{search}%") | Event.description.ilike(f"%{search}%")
