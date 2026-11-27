@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../hooks/useApi'
+import { useAuthStore } from '../store/authStore'
 import type { Event } from '../types'
-import { CalendarDays, MapPin, Clock, CheckCircle2, Hourglass, XCircle, Ticket } from 'lucide-react'
+import { CalendarDays, MapPin, Clock, CheckCircle2, Hourglass, XCircle, Ticket, LogIn } from 'lucide-react'
 
 interface Registration {
   id: number
@@ -58,18 +59,41 @@ const STATUS_PILL: Record<Registration['status'], { label: string; cls: string; 
 }
 
 export default function MyEventsPage() {
+  const { user } = useAuthStore()
   const [registrations, setRegistrations] = useState<Registration[]>([])
   const [loading, setLoading]             = useState(true)
   const [activeTab, setActiveTab]         = useState<Tab>('Upcoming')
 
   useEffect(() => {
+    if (!user) { setLoading(false); return }
     api.get('/events/registrations/my')
       .then(r => setRegistrations(r.data))
       .catch(() => setRegistrations([]))
       .finally(() => setLoading(false))
-  }, [])
+  }, [user])
 
   const filtered = registrations.filter(r => STATUS_MAP[activeTab].includes(r.status))
+
+  if (!user) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto">
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">My Events</h1>
+        <div className="flex flex-col items-center justify-center py-28 text-center">
+          <div className="w-16 h-16 rounded-full bg-indigo-50 flex items-center justify-center mb-4">
+            <LogIn size={28} className="text-indigo-400" />
+          </div>
+          <p className="text-gray-700 font-semibold text-base mb-1">Sign in to see your events</p>
+          <p className="text-sm text-gray-400 mb-5">Your registered events will appear here</p>
+          <Link
+            to="/login"
+            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors"
+          >
+            Sign In
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -122,7 +146,8 @@ export default function MyEventsPage() {
       ) : (
         <div className="space-y-3">
           {filtered.map(reg => {
-            const { event } = reg
+            const event = reg.event
+            if (!event) return null
             const badge   = TYPE_BADGE[event.event_type] ?? 'bg-gray-100 text-gray-500'
             const label   = TYPE_LABEL[event.event_type] ?? event.event_type
             const imgSrc  = TYPE_IMAGE[event.event_type] ?? ''
