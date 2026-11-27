@@ -8,7 +8,7 @@ import {
   UserCheck, Clock, AlertCircle, CheckCircle, Plus
 } from 'lucide-react'
 
-type DashTab = 'overview' | 'registrations' | 'attendees' | 'analytics' | 'settings'
+type DashTab = 'overview' | 'registrations' | 'attendees' | 'settings'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type IC = (props: { size?: number; className?: string }) => any
@@ -17,7 +17,6 @@ const TABS: { key: DashTab; label: string; icon: IC }[] = [
   { key: 'overview',       label: 'Overview',       icon: LayoutGrid    as unknown as IC },
   { key: 'registrations',  label: 'Registrations',  icon: ClipboardList as unknown as IC },
   { key: 'attendees',      label: 'Attendees',       icon: Users         as unknown as IC },
-  { key: 'analytics',      label: 'Analytics',       icon: TrendingUp    as unknown as IC },
   { key: 'settings',       label: 'Event Settings',  icon: Settings      as unknown as IC },
 ]
 
@@ -368,14 +367,6 @@ export default function OrganizerDashboard() {
                   ))}
                 </div>
               )}
-            </div>
-          )}
-
-          {/* ── Analytics tab ────────────────────────────────── */}
-          {tab === 'analytics' && (
-            <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
-              <TrendingUp size={36} className="mx-auto mb-3 text-gray-300"/>
-              <p className="text-sm text-gray-400">Analytics coming soon.</p>
             </div>
           )}
 
