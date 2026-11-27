@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import api from '../hooks/useApi'
 import type { Event } from '../types'
@@ -303,6 +303,8 @@ function HeroIllustration() {
 }
 
 export default function HomePage() {
+  const navigate = useNavigate()
+  const [heroSearch, setHeroSearch] = useState('')
   const [upcoming, setUpcoming] = useState<Event[]>([])
 
   useEffect(() => {
@@ -331,18 +333,24 @@ export default function HomePage() {
               Find workshops, hackathons, meetups and more.<br />
               Be part of a vibrant community!
             </p>
-            <div className="flex gap-2" style={{ maxWidth: '380px' }}>
+            <form
+              onSubmit={e => { e.preventDefault(); const q = heroSearch.trim(); if (q) navigate(`/events?search=${encodeURIComponent(q)}`) }}
+              className="flex gap-2"
+              style={{ maxWidth: '380px' }}
+            >
               <div className="flex-1 relative">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"/>
                 <input
+                  value={heroSearch}
+                  onChange={e => setHeroSearch(e.target.value)}
                   placeholder="Search events, topics, or locations..."
                   className="w-full pl-9 pr-3 py-2.5 bg-white rounded-xl text-sm text-gray-700 placeholder-gray-400 focus:outline-none shadow-sm border border-white/60"
                 />
               </div>
-              <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition-colors shrink-0 shadow-sm">
+              <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition-colors shrink-0 shadow-sm">
                 <Search size={15}/>
               </button>
-            </div>
+            </form>
           </div>
 
           {/* Illustration right — overflows bottom so characters "stand" on the hero edge */}
