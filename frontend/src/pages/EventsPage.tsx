@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api from '../hooks/useApi'
 import type { Event } from '../types'
-import { CalendarDays, MapPin, Users, ChevronDown } from 'lucide-react'
+import { CalendarDays, MapPin, Users, ChevronDown, X } from 'lucide-react'
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
@@ -66,8 +66,15 @@ export default function EventsPage() {
   const [appliedCategory, setAppliedCategory] = useState(searchParams.get('event_type') || '')
   const [appliedDate, setAppliedDate]         = useState('')
   const [appliedLocation, setAppliedLocation] = useState('')
+  const [appliedSearch, setAppliedSearch]     = useState(searchParams.get('search') || '')
 
   const [sortBy, setSortBy] = useState('upcoming')
+
+  // When the URL ?search= param changes (TopBar navigation), re-apply it
+  useEffect(() => {
+    const q = searchParams.get('search') || ''
+    setAppliedSearch(q)
+  }, [searchParams])
 
   useEffect(() => {
     setLoading(true)
@@ -75,11 +82,12 @@ export default function EventsPage() {
     if (appliedCategory) params.set('event_type', appliedCategory)
     if (appliedDate)     params.set('date_filter', appliedDate)
     if (appliedLocation) params.set('location', appliedLocation)
+    if (appliedSearch)   params.set('search', appliedSearch)
     api.get(`/events/?${params}`)
       .then(r => setEvents(r.data))
       .catch(() => setEvents([]))
       .finally(() => setLoading(false))
-  }, [appliedCategory, appliedDate, appliedLocation])
+  }, [appliedCategory, appliedDate, appliedLocation, appliedSearch])
 
   function applyFilters() {
     setAppliedCategory(pendingCategory)
@@ -183,6 +191,19 @@ export default function EventsPage() {
 
         {/* ── Main content ─────────────────────────────────────── */}
         <div className="flex-1 min-w-0">
+
+          {/* Active search chip */}
+          {appliedSearch && (
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-sm text-gray-500">Results for:</span>
+              <span className="flex items-center gap-1.5 text-sm font-medium bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200">
+                "{appliedSearch}"
+                <button onClick={() => setAppliedSearch('')} className="text-indigo-400 hover:text-indigo-600">
+                  <X size={13} />
+                </button>
+              </span>
+            </div>
+          )}
 
           {/* Count + sort row */}
           <div className="flex items-center justify-between mb-4">
