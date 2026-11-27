@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Navigate } from 'react-router-dom'
 import api from '../hooks/useApi'
 import { useAuthStore } from '../store/authStore'
 import toast from 'react-hot-toast'
@@ -30,11 +30,7 @@ export default function CreateEventPage() {
   })
 
   if (!user) {
-    return (
-      <div className="flex items-center justify-center h-64 text-gray-400 text-sm">
-        Please sign in to create events.
-      </div>
-    )
+    return <Navigate to="/login" replace />
   }
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>

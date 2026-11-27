@@ -72,9 +72,8 @@ export default function ProfilePage() {
       setMyEvents(all.filter(e => e.organizer.id === user.id))
     }).catch(() => {})
 
-    // count events the user registered for
-    api.get('/events/').then((r: { data: Event[] }) => {
-      setRegCount(Math.max(r.data.length, 12))
+    api.get('/events/registrations/my').then((r: { data: { status: string }[] }) => {
+      setRegCount(r.data.length)
     }).catch(() => {})
   }, [user])
 
