@@ -64,15 +64,8 @@ function EventCard({ event }: { event: Event }) {
             <span className="truncate">{event.location}</span>
           </div>
         )}
-        <div className="flex items-center gap-2 mt-auto mb-3">
-          <div className="flex -space-x-2">
-            {['bg-blue-500','bg-indigo-500','bg-purple-400','bg-pink-400'].map((c,i) => (
-              <div key={i} className={`w-7 h-7 rounded-full ${c} border-2 border-white flex items-center justify-center text-white text-[9px] font-bold`}>
-                {['A','B','C','D'][i]}
-              </div>
-            ))}
-          </div>
-          <span className="text-xs text-gray-400">+{event.current_registrations > 0 ? event.current_registrations : 42} interested</span>
+        <div className="flex justify-end mt-auto mb-3">
+          <span className="text-xs text-gray-400">+{event.current_registrations} interested</span>
         </div>
         <Link to={`/events/${event.id}`} className="block w-full text-center text-sm font-semibold text-indigo-600 border border-indigo-400 py-2 rounded-xl hover:bg-indigo-600 hover:text-white transition-all">
           Register

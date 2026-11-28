@@ -135,10 +135,6 @@ export default function ProfilePage() {
             <p className="text-2xl font-bold text-gray-900">{myEvents.length}</p>
             <p className="text-xs text-gray-500 mt-0.5">Events Created</p>
           </div>
-          <div className="flex-1 py-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">8</p>
-            <p className="text-xs text-gray-500 mt-0.5">Connections</p>
-          </div>
         </div>
 
         {/* Tabs */}
