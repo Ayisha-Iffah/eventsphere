@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import httpx
 from .core.config import settings
 from .core.database import Base, engine, SessionLocal
-from .routers import auth, community, ai
+from .routers import auth, community, ai, notifications
 from .routers import events, registrations, teams, certificates
 from .models.models import Event
 
@@ -62,6 +62,7 @@ app.include_router(teams.router)
 app.include_router(certificates.router)
 app.include_router(community.router)
 app.include_router(ai.router)
+app.include_router(notifications.router)
 
 
 @app.get("/")
