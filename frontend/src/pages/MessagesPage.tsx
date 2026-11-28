@@ -108,8 +108,12 @@ export default function MessagesPage() {
 
   async function upvote(postId: number) {
     if (!user) { toast.error('Sign in to upvote'); return }
-    await api.post(`/posts/${postId}/upvote`)
-    setQuestions(q => q.map(p => p.id === postId ? { ...p, upvotes: p.upvotes + 1 } : p))
+    try {
+      await api.post(`/posts/${postId}/upvote`)
+      setQuestions(q => q.map(p => p.id === postId ? { ...p, upvotes: p.upvotes + 1 } : p))
+    } catch {
+      toast.error('Failed to upvote')
+    }
   }
 
   const filteredEvents = events.filter(e =>
