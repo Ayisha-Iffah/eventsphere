@@ -1,9 +1,8 @@
-import { Search, Bell, ChevronDown, User, LogOut, LayoutGrid } from 'lucide-react'
+import { Bell, ChevronDown, User, LogOut, LayoutGrid } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import api from '../../hooks/useApi'
-import { X } from 'lucide-react'
 
 interface Notification {
   id: number
@@ -18,7 +17,6 @@ export default function TopBar() {
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const [searchQuery, setSearchQuery] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notifRef = useRef<HTMLDivElement>(null)
 
@@ -59,35 +57,10 @@ export default function TopBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    const q = searchQuery.trim()
-    if (!q) return
-    navigate(`/events?search=${encodeURIComponent(q)}`)
-  }
+
 
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-4 shrink-0">
-      <form onSubmit={handleSearch} className="flex-1 relative">
-        <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          placeholder="Search events, people, or topics..."
-          className="w-full pl-10 pr-9 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:border-blue-400 focus:bg-white transition-colors"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-          >
-            <X size={14} />
-          </button>
-        )}
-      </form>
-
+    <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-end gap-4 shrink-0">
       <div className="flex items-center gap-3 shrink-0">
         {/* Notification bell */}
         <div className="relative" ref={notifRef}>
