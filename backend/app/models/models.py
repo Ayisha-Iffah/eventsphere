@@ -19,6 +19,12 @@ followers = Table(
     Column("followed_id", Integer, ForeignKey("users.id"), primary_key=True),
 )
 
+post_upvoters = Table(
+    "post_upvoters", Base.metadata,
+    Column("post_id", Integer, ForeignKey("posts.id", ondelete="CASCADE"), primary_key=True),
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+)
+
 
 # ---------- models ----------
 
@@ -166,6 +172,7 @@ class Post(Base):
     author   = relationship("User",    back_populates="posts")
     event    = relationship("Event",   back_populates="posts")
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
+    upvoters = relationship("User",    secondary="post_upvoters")
 
 
 class Comment(Base):

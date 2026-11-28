@@ -41,6 +41,9 @@ def upvote_post(post_id: int, db: Session = Depends(get_db), current: User = Dep
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(404, "Post not found")
+    if current in post.upvoters:
+        raise HTTPException(409, "Already upvoted")
+    post.upvoters.append(current)
     post.upvotes += 1
     db.commit()
 
