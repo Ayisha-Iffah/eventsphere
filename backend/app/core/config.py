@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.2"
     SERPAPI_KEY: str = ""
 
+    # Comma-separated list of allowed origins; supports wildcard Vercel preview URLs
+    # e.g. "https://eventsphere.vercel.app,https://eventsphere-*.vercel.app"
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 
     class Config:
