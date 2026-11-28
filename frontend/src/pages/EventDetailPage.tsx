@@ -419,7 +419,18 @@ export default function EventDetailPage() {
               >
                 {regLoading ? 'Processing...' : isFull ? 'Join Waitlist' : 'Register Now'}
               </button>
-              <button className="text-sm font-medium px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2">
+              <button
+                onClick={() => {
+                  const fmt = (d: string) => d.replace(/[-:]/g, '').replace('.000Z', 'Z').slice(0, 15) + 'Z'
+                  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+                    `&text=${encodeURIComponent(event.title)}` +
+                    `&dates=${fmt(event.date_start)}/${fmt(event.date_end)}` +
+                    `&location=${encodeURIComponent(event.location ?? '')}` +
+                    `&details=${encodeURIComponent(event.description ?? '')}`
+                  window.open(url, '_blank')
+                }}
+                className="text-sm font-medium px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+              >
                 <CalendarDays size={14} />
                 Add to Calendar
               </button>
