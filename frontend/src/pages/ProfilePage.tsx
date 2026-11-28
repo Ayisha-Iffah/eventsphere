@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import api from '../hooks/useApi'
 import type { Event } from '../types'
-import { MapPin, Edit2 } from 'lucide-react'
+import { MapPin, Edit2, X, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const TABS = ['About', 'Interests', 'Skills', 'Activity']
@@ -61,10 +61,13 @@ function AvatarIllustration({ name }: { name: string }) {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function ProfilePage() {
-  const { user }   = useAuthStore()
-  const [tab, setTab]       = useState('About')
+  const { user, token, setAuth } = useAuthStore()
+  const [tab, setTab]           = useState('About')
   const [myEvents, setMyEvents] = useState<Event[]>([])
   const [regCount, setRegCount] = useState(0)
+  const [editing, setEditing]   = useState(false)
+  const [saving, setSaving]     = useState(false)
+  const [editForm, setEditForm] = useState({ bio: '', location: '', skills: '', interests: '' })
 
   useEffect(() => {
     if (!user) return
@@ -89,6 +92,36 @@ export default function ProfilePage() {
     )
   }
 
+  const startEdit = () => {
+    setEditForm({
+      bio:       user.bio       ?? '',
+      location:  user.location  ?? '',
+      skills:    (user.skills    ?? []).join(', '),
+      interests: (user.interests ?? []).join(', '),
+    })
+    setEditing(true)
+  }
+
+  const saveEdit = async () => {
+    setSaving(true)
+    try {
+      const payload = {
+        bio:       editForm.bio       || null,
+        location:  editForm.location  || null,
+        skills:    editForm.skills    ? editForm.skills.split(',').map(s => s.trim()).filter(Boolean)    : [],
+        interests: editForm.interests ? editForm.interests.split(',').map(s => s.trim()).filter(Boolean) : [],
+      }
+      const { data: updated } = await api.patch('/auth/me', payload)
+      setAuth(updated, token!)
+      setEditing(false)
+      toast.success('Profile updated')
+    } catch {
+      toast.error('Failed to save changes')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const interests = user.interests?.length > 0 ? user.interests : DEFAULT_INTERESTS
   const skills    = user.skills?.length    > 0 ? user.skills    : DEFAULT_SKILLS
   const displayName = user.username.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -106,27 +139,87 @@ export default function ProfilePage() {
             <AvatarIllustration name={user.username} />
           </div>
 
-          {/* Name / bio / location */}
-          <div className="flex-1 min-w-0 pt-1">
-            <h1 className="text-xl font-bold text-gray-900 leading-tight">{displayName}</h1>
-            <p className="text-sm text-gray-500 mt-0.5">
-              {user.bio || 'SAP Scholar • Tech Enthusiast'}
-            </p>
-            {user.location && (
-              <p className="flex items-center gap-1 text-gray-400 text-xs mt-1.5">
-                <MapPin size={11}/> {user.location}
+          {/* Name / bio / location — or inline edit form */}
+          {editing ? (
+            <div className="flex-1 min-w-0 pt-1 space-y-2">
+              <div>
+                <label className="text-xs text-gray-500 block mb-0.5">Bio</label>
+                <textarea
+                  rows={2}
+                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none"
+                  value={editForm.bio}
+                  onChange={e => setEditForm(f => ({ ...f, bio: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500 block mb-0.5">Location</label>
+                <input
+                  type="text"
+                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  value={editForm.location}
+                  onChange={e => setEditForm(f => ({ ...f, location: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500 block mb-0.5">Skills (comma-separated)</label>
+                <input
+                  type="text"
+                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  value={editForm.skills}
+                  onChange={e => setEditForm(f => ({ ...f, skills: e.target.value }))}
+                />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500 block mb-0.5">Interests (comma-separated)</label>
+                <input
+                  type="text"
+                  className="w-full text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                  value={editForm.interests}
+                  onChange={e => setEditForm(f => ({ ...f, interests: e.target.value }))}
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 min-w-0 pt-1">
+              <h1 className="text-xl font-bold text-gray-900 leading-tight">{displayName}</h1>
+              <p className="text-sm text-gray-500 mt-0.5">
+                {user.bio || 'SAP Scholar • Tech Enthusiast'}
               </p>
-            )}
-          </div>
+              {user.location && (
+                <p className="flex items-center gap-1 text-gray-400 text-xs mt-1.5">
+                  <MapPin size={11}/> {user.location}
+                </p>
+              )}
+            </div>
+          )}
 
-          {/* Edit button */}
-          <button
-            onClick={() => toast('Profile editing coming soon', { icon: '✏️' })}
-            className="shrink-0 flex items-center gap-1.5 text-sm font-medium text-indigo-600 border border-indigo-300 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-colors mt-1"
-          >
-            <Edit2 size={13}/>
-            Edit Profile
-          </button>
+          {/* Edit / Save / Cancel buttons */}
+          {editing ? (
+            <div className="shrink-0 flex gap-2 mt-1">
+              <button
+                onClick={saveEdit}
+                disabled={saving}
+                className="flex items-center gap-1.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 px-4 py-2 rounded-lg transition-colors"
+              >
+                <Check size={13}/> {saving ? 'Saving…' : 'Save'}
+              </button>
+              <button
+                onClick={() => setEditing(false)}
+                disabled={saving}
+                className="flex items-center gap-1.5 text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors"
+              >
+                <X size={13}/>
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={startEdit}
+              className="shrink-0 flex items-center gap-1.5 text-sm font-medium text-indigo-600 border border-indigo-300 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-colors mt-1"
+            >
+              <Edit2 size={13}/>
+              Edit Profile
+            </button>
+          )}
         </div>
 
         {/* Stats row */}
