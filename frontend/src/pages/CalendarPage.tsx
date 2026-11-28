@@ -53,6 +53,7 @@ export default function CalendarPage() {
     api.get('/events/registrations/my')
       .then(r => {
         const registered: Event[] = r.data
+          .filter((reg: { status: string; event?: Event }) => reg.status === 'registered' || reg.status === 'attended')
           .map((reg: { event?: Event }) => reg.event)
           .filter(Boolean)
         setEvents(registered)

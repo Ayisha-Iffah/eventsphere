@@ -39,8 +39,12 @@ export default function CommunityPage() {
   useEffect(() => { fetchPosts() }, [filter])
 
   const upvote = async (id: number) => {
-    await api.post(`/posts/${id}/upvote`)
-    setPosts(ps => ps.map(p => p.id === id ? { ...p, upvotes: p.upvotes + 1 } : p))
+    try {
+      await api.post(`/posts/${id}/upvote`)
+      setPosts(ps => ps.map(p => p.id === id ? { ...p, upvotes: p.upvotes + 1 } : p))
+    } catch {
+      toast.error('Failed to upvote')
+    }
   }
 
   const submit = async (e: React.FormEvent) => {

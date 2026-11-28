@@ -105,3 +105,18 @@ export interface SearchResult {
   date_start?: string
   location?: string
 }
+
+export interface Project {
+  id: number
+  name: string
+  description?: string
+  language?: string
+  repo_url: string
+  stars: number
+  forks: number
+  open_issues: number
+  is_beginner_friendly: boolean
+  ai_summary?: string
+  tags: Tag[]
+  created_at: string
+}

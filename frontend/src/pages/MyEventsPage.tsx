@@ -72,7 +72,12 @@ export default function MyEventsPage() {
       .finally(() => setLoading(false))
   }, [user])
 
-  const filtered = registrations.filter(r => STATUS_MAP[activeTab].includes(r.status))
+  const now = new Date()
+  const filtered = registrations.filter(r => {
+    if (!STATUS_MAP[activeTab].includes(r.status)) return false
+    if (activeTab === 'Upcoming') return new Date(r.event.date_start) > now
+    return true
+  })
 
   if (!user) {
     return (
@@ -103,7 +108,11 @@ export default function MyEventsPage() {
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-xl mb-6 w-fit">
         {TAB_LABELS.map(tab => {
-          const count = registrations.filter(r => STATUS_MAP[tab].includes(r.status)).length
+          const count = registrations.filter(r => {
+            if (!STATUS_MAP[tab].includes(r.status)) return false
+            if (tab === 'Upcoming') return new Date(r.event.date_start) > now
+            return true
+          }).length
           return (
             <button
               key={tab}

@@ -8,7 +8,7 @@ import {
   UserCheck, Clock, AlertCircle, CheckCircle, Plus
 } from 'lucide-react'
 
-type DashTab = 'overview' | 'registrations' | 'attendees' | 'settings'
+type DashTab = 'overview' | 'registrations' | 'settings'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type IC = (props: { size?: number; className?: string }) => any
@@ -16,7 +16,6 @@ type IC = (props: { size?: number; className?: string }) => any
 const TABS: { key: DashTab; label: string; icon: IC }[] = [
   { key: 'overview',       label: 'Overview',       icon: LayoutGrid    as unknown as IC },
   { key: 'registrations',  label: 'Registrations',  icon: ClipboardList as unknown as IC },
-  { key: 'attendees',      label: 'Attendees',       icon: Users         as unknown as IC },
   { key: 'settings',       label: 'Event Settings',  icon: Settings      as unknown as IC },
 ]
 
@@ -284,67 +283,130 @@ export default function OrganizerDashboard() {
 
           {/* ── Registrations tab ─────────────────────────────── */}
           {tab === 'registrations' && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">All Registrations</h3>
-              {myEvents.length === 0 ? (
-                <p className="text-center py-10 text-gray-400 text-sm">No events found.</p>
-              ) : (
-                <div className="space-y-3">
-                  {myEvents.map(event => {
-                    const actualCount = allRegistrations.filter(r => r.event_id === event.id).length
-                    return (
-                    <div
-                      key={event.id}
-                      onClick={() => { setSelectedEvent(event); loadAttendees(event.id) }}
-                      className={`bg-white border rounded-xl p-4 cursor-pointer transition-all ${
-                        selectedEvent?.id === event.id ? 'border-indigo-400 shadow-sm' : 'border-gray-100 hover:border-gray-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-gray-900 text-sm">{event.title}</h4>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          event.status === 'published' ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-500'
-                        }`}>{event.status}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mb-2">
-                        <Users size={11}/> {actualCount}/{event.max_capacity}
-                      </div>
-                      <div className="w-full bg-gray-100 rounded-full h-1.5">
-                        <div
-                          className="bg-indigo-500 h-1.5 rounded-full"
-                          style={{ width: `${Math.min(Math.round((actualCount / event.max_capacity) * 100), 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+            <div className="flex gap-4 items-start">
 
-          {/* ── Attendees tab ─────────────────────────────────── */}
-          {tab === 'attendees' && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">Attendees</h3>
-              {attendees.length === 0 ? (
-                <p className="text-center py-10 text-gray-400 text-sm">No attendees found.</p>
-              ) : (
-                <div className="space-y-2">
-                  {attendees.map(reg => (
-                    <div key={reg.id} className="flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-sm font-bold shrink-0">
-                        {reg.user?.username?.[0]?.toUpperCase() ?? '?'}
-                      </div>
-                      <span className="flex-1 text-sm text-gray-800">{reg.user?.username ?? 'Unknown'}</span>
-                      <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-                        reg.status === 'registered' || reg.status === 'attended' ? 'bg-emerald-100 text-emerald-700' :
-                        reg.status === 'waitlisted' ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-500'
-                      }`}>{reg.status}</span>
-                    </div>
-                  ))}
+              {/* Event list */}
+              <div className="w-64 shrink-0 bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div className="px-4 py-3 border-b border-gray-100">
+                  <p className="text-sm font-bold text-gray-800">Your Events</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{myEvents.length} event{myEvents.length !== 1 ? 's' : ''}</p>
                 </div>
-              )}
+                {myEvents.length === 0 ? (
+                  <p className="text-center py-10 text-gray-400 text-sm px-4">No events found.</p>
+                ) : (
+                  <div className="divide-y divide-gray-50 max-h-[70vh] overflow-y-auto">
+                    {myEvents.map(event => {
+                      const count = allRegistrations.filter(r => r.event_id === event.id).length
+                      const pct   = Math.min(Math.round((count / event.max_capacity) * 100), 100)
+                      const isSelected = selectedEvent?.id === event.id
+                      return (
+                        <button
+                          key={event.id}
+                          onClick={() => { setSelectedEvent(event); loadAttendees(event.id) }}
+                          className={`w-full text-left px-4 py-3 transition-colors border-l-2 ${
+                            isSelected ? 'bg-indigo-50 border-indigo-600' : 'border-transparent hover:bg-gray-50'
+                          }`}
+                        >
+                          <p className={`text-sm font-semibold truncate mb-1 ${isSelected ? 'text-indigo-800' : 'text-gray-800'}`}>
+                            {event.title}
+                          </p>
+                          <div className="flex items-center gap-1.5 mb-1.5">
+                            <Users size={10} className="text-gray-400 shrink-0"/>
+                            <span className="text-xs text-gray-400">{count}/{event.max_capacity}</span>
+                            <span className={`ml-auto text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                              event.status === 'published' ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-500'
+                            }`}>{event.status}</span>
+                          </div>
+                          <div className="w-full bg-gray-100 rounded-full h-1">
+                            <div className="bg-indigo-500 h-1 rounded-full" style={{ width: `${pct}%` }}/>
+                          </div>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Attendees panel */}
+              <div className="flex-1 min-w-0 bg-white rounded-xl border border-gray-200 overflow-hidden">
+                {!selectedEvent ? (
+                  <div className="flex flex-col items-center justify-center py-24 text-center">
+                    <Users size={32} className="text-gray-200 mb-3"/>
+                    <p className="text-sm font-medium text-gray-500">Select an event to see attendees</p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Panel header */}
+                    <div className="px-5 py-4 border-b border-gray-100 flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-bold text-gray-900 text-sm">{selectedEvent.title}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {attendees.length} attendee{attendees.length !== 1 ? 's' : ''}
+                        </p>
+                      </div>
+                      <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${
+                        selectedEvent.status === 'published' ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-500'
+                      }`}>{selectedEvent.status}</span>
+                    </div>
+
+                    {/* Attendees table */}
+                    {attendees.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-16 text-center">
+                        <UserCheck size={28} className="text-gray-200 mb-2"/>
+                        <p className="text-sm text-gray-400">No attendees for this event yet</p>
+                      </div>
+                    ) : (
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b border-gray-100 bg-gray-50/60">
+                            <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Attendee</th>
+                            <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Registered On</th>
+                            <th className="text-left text-xs font-semibold text-gray-500 px-5 py-3">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {attendees.map(reg => (
+                            <tr key={reg.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors last:border-0">
+                              <td className="px-5 py-3">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xs font-bold shrink-0">
+                                    {reg.user?.username?.[0]?.toUpperCase() ?? '?'}
+                                  </div>
+                                  <span className="text-sm text-gray-800 font-medium">
+                                    {reg.user?.username ?? 'Unknown'}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-5 py-3 text-xs text-gray-400">
+                                {new Date(reg.registered_at).toLocaleDateString('en-IN', {
+                                  day: 'numeric', month: 'short', year: 'numeric'
+                                })}
+                              </td>
+                              <td className="px-5 py-3">
+                                <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
+                                  reg.status === 'registered' || reg.status === 'attended'
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : reg.status === 'waitlisted'
+                                    ? 'bg-orange-100 text-orange-600'
+                                    : 'bg-gray-100 text-gray-500'
+                                }`}>
+                                  {reg.status === 'registered' || reg.status === 'attended'
+                                    ? <><CheckCircle size={10}/> {reg.status}</>
+                                    : reg.status === 'waitlisted'
+                                    ? <><Clock size={10}/> Waitlisted</>
+                                    : <><AlertCircle size={10}/> Cancelled</>
+                                  }
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </>
+                )}
+              </div>
+
             </div>
           )}
 

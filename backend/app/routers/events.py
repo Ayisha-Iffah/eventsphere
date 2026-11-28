@@ -31,6 +31,8 @@ def create_event(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if data.date_end <= data.date_start:
+        raise HTTPException(status_code=400, detail="End date must be after start date")
     event = Event(
         title=data.title,
         description=data.description,

@@ -305,6 +305,7 @@ export default function EventDetailPage() {
     try {
       await api.delete(`/events/${id}/register`)
       setRegistration(null)
+      setEvent(e => e ? { ...e, current_registrations: Math.max(0, e.current_registrations - 1) } : e)
       toast.success('Registration cancelled')
     } catch {
       toast.error('Failed to cancel')
@@ -418,7 +419,21 @@ export default function EventDetailPage() {
               >
                 {regLoading ? 'Processing...' : isFull ? 'Join Waitlist' : 'Register Now'}
               </button>
-              <button className="text-sm font-medium px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2">
+              <button
+                onClick={() => {
+                  const fmt = (d: string) => {
+                    const dt = new Date(d)
+                    return dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+                  }
+                  const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
+                    `&text=${encodeURIComponent(event.title)}` +
+                    `&dates=${fmt(event.date_start)}/${fmt(event.date_end)}` +
+                    `&location=${encodeURIComponent(event.location ?? '')}` +
+                    `&details=${encodeURIComponent(event.description ?? '')}`
+                  window.open(url, '_blank')
+                }}
+                className="text-sm font-medium px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+              >
                 <CalendarDays size={14} />
                 Add to Calendar
               </button>
@@ -537,9 +552,13 @@ export default function EventDetailPage() {
                       {event.venue && <p className="text-gray-500 text-sm mt-0.5">{event.venue}</p>}
                     </div>
                   </div>
-                  <div className="h-40 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 text-sm">
-                    Map view
-                  </div>
+                  <iframe
+                    title="Event location map"
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent((event.venue ? event.venue + ', ' : '') + event.location)}&output=embed&z=15`}
+                    className="w-full h-40 rounded-xl border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
                 </div>
               ) : (
                 <p className="text-gray-400 text-sm">Location not specified.</p>
@@ -618,15 +637,24 @@ export default function EventDetailPage() {
                 <Link2 size={15}/>
               </button>
               {/* LinkedIn */}
-              <button className="w-9 h-9 rounded-full bg-[#0A66C2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-[#0A66C2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 in
               </button>
               {/* X */}
-              <button className="w-9 h-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(event.title)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 𝕏
               </button>
               {/* Facebook */}
-              <button className="w-9 h-9 rounded-full bg-[#1877F2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-[#1877F2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 f
               </button>
             </div>
