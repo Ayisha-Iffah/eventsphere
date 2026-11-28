@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../hooks/useApi'
 import { useAuthStore } from '../store/authStore'
 import type { Event, Registration } from '../types'
 import {
-  LayoutGrid, ClipboardList, Users, TrendingUp, Settings,
+  LayoutGrid, ClipboardList, Users, Settings,
   UserCheck, Clock, AlertCircle, CheckCircle, Plus
 } from 'lucide-react'
 
@@ -19,20 +19,6 @@ const TABS: { key: DashTab; label: string; icon: IC }[] = [
   { key: 'attendees',      label: 'Attendees',       icon: Users         as unknown as IC },
   { key: 'settings',       label: 'Event Settings',  icon: Settings      as unknown as IC },
 ]
-
-// ── Chart ────────────────────────────────────────────────────────────────────
-// ViewBox: 520 × 200  (chart area starts at x=40 for y-axis labels)
-// Y range: 0–200, chart height 160px (y: 10→170), x: 40→500
-const X_LABELS = ['Nov 10','Nov 11','Nov 12','Nov 13','Nov 14','Nov 15']
-const Y_VALS   = [35, 55, 75, 105, 140, 175]   // data values (0–200 scale)
-const Y_TICKS  = [0, 50, 100, 150, 200]
-
-const xPos  = (i: number) => 40 + (i / (X_LABELS.length - 1)) * 460
-const yPos  = (v: number) => 170 - (v / 200) * 160
-
-const CHART_PTS  = Y_VALS.map((v, i) => [xPos(i), yPos(v)] as [number, number])
-const CHART_PATH = CHART_PTS.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ')
-const CHART_AREA = CHART_PATH + ` L${xPos(Y_VALS.length - 1)},170 L${xPos(0)},170 Z`
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -75,6 +61,33 @@ export default function OrganizerDashboard() {
 
   const confirmed  = allRegistrations.filter(r => r.status === 'registered' || r.status === 'attended').length
   const waitlisted = allRegistrations.filter(r => r.status === 'waitlisted').length
+
+  const { xLabels, yTicks, pts, path, area, xPos, yPos } = useMemo(() => {
+    const nDays = 6
+    const days  = Array.from({ length: nDays }, (_, i) => {
+      const d = new Date()
+      d.setDate(d.getDate() - (nDays - 1 - i))
+      return d
+    })
+    const labels = days.map(d =>
+      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    )
+    const counts = days.map(d => {
+      const dateStr = d.toISOString().split('T')[0]
+      return allRegistrations.filter(r =>
+        r.registered_at && String(r.registered_at).startsWith(dateStr)
+      ).length
+    })
+    const yMax   = Math.max(...counts, 10)
+    const yScale = Math.ceil(yMax / 4) * 4
+    const ticks  = [0, yScale / 4, yScale / 2, (yScale * 3) / 4, yScale]
+    const xP = (i: number) => 40 + (i / (nDays - 1)) * 460
+    const yP = (v: number) => 170 - (v / yScale) * 160
+    const cPts  = counts.map((v, i) => [xP(i), yP(v)] as [number, number])
+    const cPath = cPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`).join(' ')
+    const cArea = cPath + ` L${xP(nDays - 1)},170 L${xP(0)},170 Z`
+    return { xLabels: labels, yTicks: ticks, pts: cPts, path: cPath, area: cArea, xPos: xP, yPos: yP }
+  }, [allRegistrations])
 
   if (!user) return (
     <div className="flex items-center justify-center h-64 text-gray-400 text-sm">
@@ -127,9 +140,6 @@ export default function OrganizerDashboard() {
                   </div>
                   <p className="text-xs text-gray-500 mb-1">Total Registrations</p>
                   <p className="text-3xl font-bold text-gray-900">{allRegistrations.length}</p>
-                  <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
-                    <TrendingUp size={11}/> ↑ 12%
-                  </p>
                 </div>
 
                 {/* Attendees */}
@@ -139,9 +149,6 @@ export default function OrganizerDashboard() {
                   </div>
                   <p className="text-xs text-gray-500 mb-1">Confirmed</p>
                   <p className="text-3xl font-bold text-gray-900">{confirmed}</p>
-                  <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
-                    <TrendingUp size={11}/> ↑ 10%
-                  </p>
                 </div>
 
                 {/* Waitlist */}
@@ -151,9 +158,6 @@ export default function OrganizerDashboard() {
                   </div>
                   <p className="text-xs text-gray-500 mb-1">Waitlist</p>
                   <p className="text-3xl font-bold text-gray-900">{waitlisted}</p>
-                  <p className="text-xs text-emerald-500 font-medium mt-2 flex items-center gap-1">
-                    <TrendingUp size={11}/> ↑ 18%
-                  </p>
                 </div>
 
               </div>
@@ -170,7 +174,7 @@ export default function OrganizerDashboard() {
                   </defs>
 
                   {/* Y-axis grid lines + labels */}
-                  {Y_TICKS.map(v => (
+                  {yTicks.map(v => (
                     <g key={v}>
                       <line
                         x1="40" y1={yPos(v)} x2="500" y2={yPos(v)}
@@ -183,22 +187,22 @@ export default function OrganizerDashboard() {
                   ))}
 
                   {/* Area fill */}
-                  <path d={CHART_AREA} fill="url(#areaGrad)"/>
+                  <path d={area} fill="url(#areaGrad)"/>
 
                   {/* Line */}
                   <path
-                    d={CHART_PATH}
+                    d={path}
                     stroke="#6366F1" strokeWidth="2.5"
                     fill="none" strokeLinecap="round" strokeLinejoin="round"
                   />
 
                   {/* Data point circles */}
-                  {CHART_PTS.map(([x, y], i) => (
+                  {pts.map(([x, y], i) => (
                     <circle key={i} cx={x} cy={y} r="4" fill="white" stroke="#6366F1" strokeWidth="2"/>
                   ))}
 
                   {/* X-axis labels */}
-                  {X_LABELS.map((label, i) => (
+                  {xLabels.map((label, i) => (
                     <text key={label} x={xPos(i)} y="190" textAnchor="middle" fontSize="10" fill="#9CA3AF">
                       {label}
                     </text>
@@ -264,37 +268,11 @@ export default function OrganizerDashboard() {
                           </tr>
                         ))
                       ) : (
-                        /* Sample rows matching mockup when no real data */
-                        [
-                          { name: 'Aarav Sharma',  event: 'Build for a Better Tomorrow', date: 'Nov 14, 2026', status: 'registered' },
-                          { name: 'Sneha R',        event: 'Generative AI Workshop',      date: 'Nov 12, 2026', status: 'registered' },
-                          { name: 'Rahul P',        event: 'Tech Meetup',                 date: 'Nov 10, 2026', status: 'waitlisted' },
-                        ].map((row, i) => (
-                          <tr key={i} className="border-b border-gray-50 hover:bg-gray-50 transition-colors last:border-0">
-                            <td className="px-5 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 text-xs font-bold shrink-0">
-                                  {row.name[0]}
-                                </div>
-                                <span className="text-sm text-gray-800 font-medium">{row.name}</span>
-                              </div>
-                            </td>
-                            <td className="px-5 py-3 text-sm text-gray-600">{row.event}</td>
-                            <td className="px-5 py-3 text-xs text-gray-400">{row.date}</td>
-                            <td className="px-5 py-3">
-                              <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${
-                                row.status === 'registered'
-                                  ? 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-orange-100 text-orange-600'
-                              }`}>
-                                {row.status === 'registered'
-                                  ? <><CheckCircle size={10}/> Registered</>
-                                  : <><Clock size={10}/> Waitlist</>
-                                }
-                              </span>
-                            </td>
-                          </tr>
-                        ))
+                        <tr>
+                          <td colSpan={4} className="px-5 py-10 text-center text-sm text-gray-400">
+                            No registrations yet.
+                          </td>
+                        </tr>
                       )}
                     </tbody>
                   </table>
