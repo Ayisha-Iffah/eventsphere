@@ -37,6 +37,21 @@ class UserResponse(BaseModel):
         from_attributes = True
 
 
+class PublicUserResponse(BaseModel):
+    """Used for public-facing endpoints — email is intentionally omitted."""
+    id: int
+    username: str
+    bio: Optional[str] = None
+    avatar_url: Optional[str] = None
+    location: Optional[str] = None
+    skills: List[str] = []
+    interests: List[str] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"

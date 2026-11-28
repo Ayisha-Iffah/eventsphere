@@ -304,8 +304,11 @@ export default function EventDetailPage() {
     setRegLoading(true)
     try {
       await api.delete(`/events/${id}/register`)
+      const wasRegistered = registration?.status === 'registered'
       setRegistration(null)
-      setEvent(e => e ? { ...e, current_registrations: Math.max(0, e.current_registrations - 1) } : e)
+      if (wasRegistered) {
+        setEvent(e => e ? { ...e, current_registrations: Math.max(0, e.current_registrations - 1) } : e)
+      }
       toast.success('Registration cancelled')
     } catch {
       toast.error('Failed to cancel')

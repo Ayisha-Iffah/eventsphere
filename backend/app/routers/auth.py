@@ -5,7 +5,7 @@ from ..core.database import get_db
 from ..core.security import hash_password, verify_password, create_access_token
 from ..core.deps import get_current_user
 from ..models.models import User
-from ..models.schemas import UserCreate, UserResponse, UserUpdate, Token
+from ..models.schemas import UserCreate, UserResponse, UserUpdate, Token, PublicUserResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -58,7 +58,7 @@ def update_me(
     return current
 
 
-@router.get("/users/{username}", response_model=UserResponse)
+@router.get("/users/{username}", response_model=PublicUserResponse)
 def get_profile(username: str, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == username).first()
     if not user:

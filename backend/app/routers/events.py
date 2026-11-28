@@ -31,7 +31,7 @@ def create_event(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    if data.date_end <= data.date_start:
+    if data.date_end < data.date_start:
         raise HTTPException(status_code=400, detail="End date must be after start date")
     event = Event(
         title=data.title,
@@ -96,6 +96,7 @@ def list_events(
     date_filter: Optional[str] = Query(None),
     search: Optional[str] = Query(None),
     featured: Optional[bool] = Query(None),
+    organizer_id: Optional[int] = Query(None),
     db: Session = Depends(get_db),
 ):
     q = db.query(Event).filter(Event.status != "cancelled")
@@ -103,6 +104,8 @@ def list_events(
         q = q.filter(Event.event_type == event_type)
     if location:
         q = q.filter(Event.location.ilike(f"%{location}%"))
+    if organizer_id is not None:
+        q = q.filter(Event.organizer_id == organizer_id)
     if date_filter:
         today = date.today()
         if date_filter == "today":
