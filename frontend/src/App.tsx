@@ -15,6 +15,8 @@ import CalendarPage from './pages/CalendarPage'
 import MessagesPage from './pages/MessagesPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import ProjectsPage from './pages/ProjectsPage'
+import ProjectDetailPage from './pages/ProjectDetailPage'
 
 function AppLayout() {
   const location = useLocation()
@@ -47,6 +49,8 @@ function AppLayout() {
             <Route path="/community" element={<CommunityPage />} />
             <Route path="/ai-search" element={<AISearchPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/projects/:id" element={<ProjectDetailPage />} />
           </Routes>
         </main>
       </div>

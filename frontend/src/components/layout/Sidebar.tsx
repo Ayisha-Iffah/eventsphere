@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { CalendarDays, Home, Compass, BookMarked, Users, Cpu, MessageSquare, Calendar, User, Plus, LayoutGrid } from 'lucide-react'
+import { CalendarDays, Home, Compass, BookMarked, Users, Cpu, MessageSquare, Calendar, User, Plus, LayoutGrid, FolderGit2 } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 
 const navItems = [
   { to: '/',          icon: Home,          label: 'Home',       end: true },
   { to: '/events',    icon: Compass,       label: 'Discover',   end: false },
   { to: '/my-events', icon: BookMarked,    label: 'My Events',  end: false },
+  { to: '/projects',  icon: FolderGit2,    label: 'Projects',   end: false },
   { to: '/community', icon: Users,         label: 'Community',  end: false },
   { to: '/ai-search', icon: Cpu,           label: 'AI Search',  end: false },
   { to: '/messages',  icon: MessageSquare, label: 'Messages',   end: false },

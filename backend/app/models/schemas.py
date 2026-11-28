@@ -228,7 +228,7 @@ class SearchResult(BaseModel):
 
 
 class RecommendRequest(BaseModel):
-    interests: List[str]
+    interests: List[str] = []
     skills: List[str] = []
     limit: int = 5
 
