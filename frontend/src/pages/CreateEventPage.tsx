@@ -57,6 +57,10 @@ export default function CreateEventPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (form.date_end && form.date_start && form.date_end <= form.date_start) {
+      toast.error('End date must be after start date')
+      return
+    }
     setLoading(true)
     try {
       const payload = {
