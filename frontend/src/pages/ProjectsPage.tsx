@@ -82,9 +82,9 @@ export default function ProjectsPage() {
 
             <button
               onClick={() => { setSelectedLang(''); setBeginner(false) }}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-lg transition-colors"
+              className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium py-2 rounded-lg transition-colors"
             >
-              Apply Filters
+              Reset Filters
             </button>
           </div>
         </aside>

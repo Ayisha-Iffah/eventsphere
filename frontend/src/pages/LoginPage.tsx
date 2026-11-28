@@ -24,8 +24,15 @@ export default function LoginPage() {
       setAuth(me.data, data.access_token)
       toast.success('Welcome back!')
       navigate('/')
-    } catch {
-      toast.error('Invalid email or password')
+    } catch (err: unknown) {
+      const status = err && typeof err === 'object' && 'response' in err
+        ? (err as { response?: { status?: number } }).response?.status
+        : undefined
+      if (!status) {
+        toast.error('Cannot connect to server. Please try again later.')
+      } else {
+        toast.error('Invalid email or password')
+      }
     } finally {
       setLoading(false)
     }
