@@ -19,7 +19,7 @@ export default function Navbar() {
       </Link>
 
       <div className="flex items-center gap-6 text-sm text-gray-300">
-        <Link to="/projects" className="flex items-center gap-1 hover:text-green-400 transition-colors">
+        <Link to="/events" className="flex items-center gap-1 hover:text-green-400 transition-colors">
           <Search size={16} /> Discover
         </Link>
         <Link to="/community" className="flex items-center gap-1 hover:text-green-400 transition-colors">
