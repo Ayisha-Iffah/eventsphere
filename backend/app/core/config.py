@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     AI_SERVICE_URL: str = "http://localhost:8001"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2"
+    SERPAPI_KEY: str = ""
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 
