@@ -15,6 +15,13 @@ class UserCreate(BaseModel):
     interests: List[str] = []
 
 
+class UserUpdate(BaseModel):
+    bio: Optional[str] = None
+    location: Optional[str] = None
+    skills: Optional[List[str]] = None
+    interests: Optional[List[str]] = None
+
+
 class UserResponse(BaseModel):
     id: int
     username: str
