@@ -421,7 +421,10 @@ export default function EventDetailPage() {
               </button>
               <button
                 onClick={() => {
-                  const fmt = (d: string) => d.replace(/[-:]/g, '').replace('.000Z', 'Z').slice(0, 15) + 'Z'
+                  const fmt = (d: string) => {
+                    const dt = new Date(d)
+                    return dt.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
+                  }
                   const url = `https://calendar.google.com/calendar/render?action=TEMPLATE` +
                     `&text=${encodeURIComponent(event.title)}` +
                     `&dates=${fmt(event.date_start)}/${fmt(event.date_end)}` +
@@ -549,9 +552,13 @@ export default function EventDetailPage() {
                       {event.venue && <p className="text-gray-500 text-sm mt-0.5">{event.venue}</p>}
                     </div>
                   </div>
-                  <div className="h-40 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 text-sm">
-                    Map view
-                  </div>
+                  <iframe
+                    title="Event location map"
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent((event.venue ? event.venue + ', ' : '') + event.location)}&output=embed&z=15`}
+                    className="w-full h-40 rounded-xl border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
                 </div>
               ) : (
                 <p className="text-gray-400 text-sm">Location not specified.</p>
