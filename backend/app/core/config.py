@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings
+from pydantic import field_validator
 
 
 class Settings(BaseSettings):
@@ -16,9 +17,12 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "llama3.2"
     SERPAPI_KEY: str = ""
 
-    # Comma-separated list of allowed origins; supports wildcard Vercel preview URLs
-    # e.g. "https://eventsphere.vercel.app,https://eventsphere-*.vercel.app"
-    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173"]
+    # Stored as a raw comma-separated string; use .cors_origins_list for the parsed list
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     class Config:
         env_file = ".env"
