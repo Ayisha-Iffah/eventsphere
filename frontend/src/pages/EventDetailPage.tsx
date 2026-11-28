@@ -630,15 +630,24 @@ export default function EventDetailPage() {
                 <Link2 size={15}/>
               </button>
               {/* LinkedIn */}
-              <button className="w-9 h-9 rounded-full bg-[#0A66C2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-[#0A66C2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 in
               </button>
               {/* X */}
-              <button className="w-9 h-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(event.title)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-gray-900 flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 𝕏
               </button>
               {/* Facebook */}
-              <button className="w-9 h-9 rounded-full bg-[#1877F2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity">
+              <button
+                onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank')}
+                className="w-9 h-9 rounded-full bg-[#1877F2] flex items-center justify-center text-white text-xs font-bold hover:opacity-90 transition-opacity"
+              >
                 f
               </button>
             </div>

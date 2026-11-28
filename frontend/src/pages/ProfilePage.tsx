@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/authStore'
 import api from '../hooks/useApi'
 import type { Event } from '../types'
 import { MapPin, Edit2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 const TABS = ['About', 'Interests', 'Skills', 'Activity']
 
@@ -119,7 +120,10 @@ export default function ProfilePage() {
           </div>
 
           {/* Edit button */}
-          <button className="shrink-0 flex items-center gap-1.5 text-sm font-medium text-indigo-600 border border-indigo-300 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-colors mt-1">
+          <button
+            onClick={() => toast('Profile editing coming soon', { icon: '✏️' })}
+            className="shrink-0 flex items-center gap-1.5 text-sm font-medium text-indigo-600 border border-indigo-300 hover:bg-indigo-50 px-4 py-2 rounded-lg transition-colors mt-1"
+          >
             <Edit2 size={13}/>
             Edit Profile
           </button>
